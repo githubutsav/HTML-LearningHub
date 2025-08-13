@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive HTML Learning Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Terracotta & Teal -->
+    <!-- Application Structure Plan: The application is designed as a single-page, tab-based learning hub to provide a non-linear, user-driven exploration of the source report. This structure was chosen over a linear document to empower users to jump directly to the content most relevant to them, whether they are absolute beginners needing fundamentals or experienced developers looking for a specific resource. The key sections are: 'Home' (an introduction), 'The Big Picture' (for core concepts), 'Element Explorer' (an interactive reference), 'Modern HTML' (advanced topics), and 'Learning Hub' (a filterable resource list). This thematic organization enhances usability by grouping related content and making complex information digestible through focused, interactive modules. The user flow is designed to be intuitive, with a clear top navigation bar that is always accessible. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: HTML/CSS/JS relationship. Goal: Compare. Viz: Interactive HTML/CSS diagram (the "House Analogy"). Interaction: Hovering over sections reveals details. Justification: A visual metaphor is more engaging and easier to grasp than text alone. Library/Method: HTML/CSS with Tailwind and JS for hover effects.
+        - Report Info: Anatomy of an HTML element. Goal: Inform. Viz: Interactive code snippet. Interaction: Clicking parts of the code (`<p>`, `class="..."`, `content`) displays tooltips with explanations. Justification: This deconstructs a core concept in a hands-on, exploratory way. Library/Method: HTML/CSS/JS.
+        - Report Info: Core HTML elements (lists, tables, etc.). Goal: Organize/Inform. Viz: Tabbed content cards. Interaction: User clicks a tab (e.g., "Lists") to see a rendered example, the corresponding code, and best practices. Justification: This allows for quick comparison and reference without overwhelming the user with all elements at once. Library/Method: HTML/CSS/JS.
+        - Report Info: Semantic HTML5 layout. Goal: Organize. Viz: Interactive wireframe diagram. Interaction: Hovering over semantic sections (`<header>`, `<main>`, etc.) highlights them and shows their purpose. Justification: Visually demonstrates the page structure concept, which is hard to convey with text alone. Library/Method: HTML/CSS/JS.
+        - Report Info: Learning resources table. Goal: Organize/Filter. Viz: A filterable grid of resource cards. Interaction: User clicks filter buttons (e.g., "Video", "Interactive") to dynamically show/hide relevant resources. Justification: Makes a long list of resources immediately more useful and personalized. Library/Method: HTML/CSS/JS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        .fixed-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            z-index: 50;
+            background: rgba(24, 28, 31, 0.92); /* semi-opaque dark */
+            box-shadow: 0 2px 16px -2px rgba(38, 70, 83, 0.18);
+            backdrop-filter: blur(6px);
+        }
+        .header-spacer {
+            height: 6.5rem;
+        }
+        :root {
+            --bg-color: #fff7f2; /* A very light, warm orange/peach */
+            --text-color: #3a3a3a;
+            --heading-color: #264653;
+            --accent-color: #E76F51;
+            --accent-color-dark: #d15a3a;
+            --card-bg: #ffffff;
+            --border-color: #e5e7eb;
+            --shadow-color: rgba(0, 0, 0, 0.05);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            /* The base color is set for fallback */
+            background-color: var(--bg-color); 
+            /* The gradient provides the main visual effect */
+            background-image: linear-gradient(to bottom, #fff7f2, #fdfaf6); 
+            color: var(--text-color);
+        }
+        h1, h2, h3, h4, h5, h6 {
+            color: var(--heading-color);
+        }
+        .nav-button {
+            transition: all 0.3s ease;
+            position: relative;
+            padding-bottom: 8px;
+            color: var(--heading-color);
+        }
+        .nav-button.active::after, .nav-button:hover::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background-color: var(--accent-color);
+            border-radius: 2px;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -2px var(--shadow-color);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.06);
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+        }
+        .code-block {
+            background-color: #2d3748;
+            color: #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+            position: relative;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background-color: #4a5568;
+            color: #e2e8f0;
+            border: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8em;
+            transition: background-color 0.2s;
+        }
+        .copy-btn:hover {
+            background-color: #718096;
+        }
+        .interactive-code span {
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border-radius: 3px;
+        }
+        .interactive-code span:hover {
+            background-color: #4a5568;
+        }
+        .tooltip {
+            position: absolute;
+            background-color: #1a202c;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            z-index: 10;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+        }
+        .tooltip.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        .house-part {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .house-part:hover {
+            filter: brightness(1.1);
+        }
+        .filter-btn, .category-btn, .element-btn, .action-btn {
+            transition: all 0.2s ease;
+        }
+        .filter-btn.active, .category-btn.active {
+            background-color: var(--accent-color);
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .element-btn.active {
+            color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+        .action-btn {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        .action-btn:hover {
+            background-color: var(--accent-color-dark);
+        }
+        #collapsible-resources {
+            max-height: 24rem; /* 384px */
+            transition: max-height 0.7s ease-in-out;
+        }
+        #collapsible-resources.expanded {
+            max-height: 100rem; /* A large value to show all content */
+        }
+        #resource-fade {
+            transition: opacity 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div id="app" class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+    <header class="fixed-header text-center mb-0 py-6">
+            <h1 class="text-4xl md:text-5xl font-bold mb-2 bg-gradient-to-r from-[#E76F51] via-[#f4a186] to-[#264653] bg-clip-text text-transparent drop-shadow-lg" style="display:inline-block;">
+                Interactive HTML Learning Hub
+            </h1>
+            <p class="text-lg text-gray-400">Your journey to mastering the foundation of the web starts here.</p>
+
+    </header>
+    <div class="header-spacer"></div>
+
+        <nav class="flex justify-center items-center border-b border-gray-200 mb-12 flex-wrap">
+            <button data-target="home" class="nav-button active text-lg font-medium mx-3 sm:mx-5 py-2">Home</button>
+            <button data-target="big-picture" class="nav-button text-lg font-medium mx-3 sm:mx-5 py-2">The Big Picture</button>
+            <button data-target="explorer" class="nav-button text-lg font-medium mx-3 sm:mx-5 py-2">Element Explorer</button>
+            <button data-target="modern" class="nav-button text-lg font-medium mx-3 sm:mx-5 py-2">Modern HTML</button>
+            <button data-target="resources" class="nav-button text-lg font-medium mx-3 sm:mx-5 py-2">Learning Hub</button>
+        </nav>
+
+        <main>
+            <section id="home" class="content-section active">
+                <div class="card text-center">
+                    <h2 class="text-3xl font-bold mb-4">Welcome to the Hub!</h2>
+                    <p class="text-lg text-gray-600 max-w-3xl mx-auto mb-6">This interactive guide is designed to make learning HTML an engaging experience. HTML is the structural foundation of every website, and understanding it is the first step towards building for the web. Here, you can explore its core concepts, experiment with elements in real-time, and find the best resources to continue your learning journey.</p>
+                    <p class="text-lg text-gray-600 max-w-3xl mx-auto">Use the navigation above to jump between sections. Start with "The Big Picture" to understand HTML's role, dive into the "Element Explorer" to see tags in action, or visit the "Learning Hub" to find your next course.</p>
+                </div>
+            </section>
+
+            <section id="big-picture" class="content-section">
+                <div class="card mb-8">
+                    <h2 class="text-3xl font-bold mb-2 text-center">The Anatomy of a Web Page</h2>
+                    <p class="text-lg text-gray-600 text-center mb-8">A website is built with three core technologies. Think of it like building a house. Hover over each part of the house to learn about its role.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="relative w-full max-w-md mx-auto">
+                            <div class="house-part absolute w-full h-full top-0 left-0" data-target="house-html">
+                                <div class="absolute w-full h-1/2 bottom-0 bg-orange-200 opacity-20"></div>
+                            </div>
+                            <div class="house-part absolute w-full h-full top-0 left-0" data-target="house-css">
+                                <div class="absolute w-full h-full bg-blue-200 opacity-20"></div>
+                            </div>
+                             <div class="house-part absolute w-full h-full top-0 left-0" data-target="house-js">
+                                <div class="absolute w-1/4 h-1/4 top-1/2 left-1/3 bg-yellow-200 opacity-20 rounded-full"></div>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg shadow-inner border border-gray-200">
+                                <div class="relative" style="padding-top: 100%;">
+                                    <div class="absolute inset-0 flex items-center justify-center">
+                                        <div class="w-5/6 h-5/6 bg-white border-4 border-gray-700 rounded-lg">
+                                            <div class="w-full h-1/2 border-b-4 border-gray-700"></div>
+                                            <div class="absolute top-0 left-0 w-full h-1/2">
+                                                <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 w-10 h-10 bg-white border-4 border-gray-700 rounded-full"></div>
+                                            </div>
+                                            <div class="absolute top-1/2 left-1/3 transform -translate-x-1/2 -translate-y-1/2 w-1/4 h-1/4 bg-blue-100 border-4 border-gray-700 rounded"></div>
+                                        </div>
+                                        <div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-1/2">
+                                            <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-[150px] border-l-transparent border-r-[150px] border-r-transparent border-b-[100px] border-b-gray-700"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="house-analogy-text" class="text-left p-4 rounded-lg bg-gray-50 border">
+                             <h3 id="house-title" class="text-2xl font-bold mb-3">Hover to Explore</h3>
+                             <p id="house-desc" class="text-gray-700">Hover over the different colored areas on the house diagram to see how HTML, CSS, and JavaScript work together to create a complete web page.</p>
+                        </div>
+                    </div>
+                </div>
+                 <div class="card">
+                    <h2 class="text-3xl font-bold mb-4 text-center">Anatomy of an Element</h2>
+                    <p class="text-lg text-gray-600 text-center mb-8">Click on the different parts of the code below to understand its structure.</p>
+                    <div class="relative">
+                        <div class="code-block interactive-code text-center text-xl">
+                            &lt;<span data-tooltip="The Opening Tag: Marks where the element begins. It contains the element name and any attributes.">p</span> <span data-tooltip="An Attribute: Provides extra information. 'class' is used to apply styles. It has a name ('class') and a value ('intro').">class="intro"</span>&gt;<span data-tooltip="The Content: The actual information (text, image, etc.) that the element displays or affects.">This is a paragraph.</span>&lt;/<span data-tooltip="The Closing Tag: Marks where the element ends. Note the forward slash '/'.">p</span>&gt;
+                        </div>
+                         <div id="code-tooltip" class="tooltip"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="explorer" class="content-section">
+                <div class="card">
+                    <h2 class="text-3xl font-bold mb-2 text-center">Element Explorer</h2>
+                    <p class="text-lg text-gray-600 text-center mb-8">Select a category, then an element, to see how it works, view its code, and learn best practices.</p>
+                    
+                    <div id="explorer-categories" class="flex justify-center flex-wrap gap-3 mb-4">
+                    </div>
+
+                    <div id="explorer-elements" class="flex justify-center border-b mb-8 flex-wrap">
+                    </div>
+                    
+                    <div id="element-explorer-content"></div>
+                </div>
+            </section>
+
+            <section id="modern" class="content-section">
+                <div class="card">
+                    <h2 class="text-3xl font-bold mb-2 text-center">Modern Page Structure</h2>
+                    <p class="text-lg text-gray-600 text-center mb-8">HTML5 introduced semantic elements that give structure and meaning to a page. Hover over the wireframe to see what each part represents.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="relative w-full max-w-lg mx-auto p-4 bg-white border-2 border-gray-200 rounded-lg shadow-inner">
+                            <div class="semantic-block absolute top-4 left-4 right-4 h-16 bg-indigo-100 border border-indigo-300 rounded flex items-center justify-center text-indigo-800 font-semibold" data-target="semantic-header">header</div>
+                            <div class="semantic-block absolute top-24 left-4 right-4 h-12 bg-teal-100 border border-teal-300 rounded flex items-center justify-center text-teal-800 font-semibold" data-target="semantic-nav">nav</div>
+                            <div class="semantic-block absolute top-40 left-4 w-2/3 h-64 bg-rose-100 border border-rose-300 rounded flex flex-col items-center justify-center text-rose-800 font-semibold" data-target="semantic-main">
+                                <p>main</p>
+                                <div class="semantic-block w-5/6 h-48 mt-2 bg-rose-200 border border-rose-400 rounded flex items-center justify-center text-rose-900" data-target="semantic-article">article</div>
+                            </div>
+                            <div class="semantic-block absolute top-40 right-4 w-1/4 h-64 bg-amber-100 border border-amber-300 rounded flex items-center justify-center text-amber-800 font-semibold" data-target="semantic-aside">aside</div>
+                            <div class="semantic-block absolute bottom-4 left-4 right-4 h-16 bg-gray-200 border border-gray-400 rounded flex items-center justify-center text-gray-800 font-semibold" data-target="semantic-footer">footer</div>
+                            <div class="h-96 md:h-[28rem]"></div>
+                        </div>
+                        <div id="semantic-text" class="text-left p-6 rounded-lg bg-gray-50 border h-full">
+                            <h3 id="semantic-title" class="text-2xl font-bold mb-3">Semantic HTML</h3>
+                            <p id="semantic-desc" class="text-gray-700">Using elements that describe their content is crucial for accessibility and SEO. Hover over the layout diagram to learn about the key semantic tags.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="resources" class="content-section">
+                <div class="card">
+                     <h2 class="text-3xl font-bold mb-2 text-center">Learning Hub</h2>
+                    <p class="text-lg text-gray-600 text-center mb-8">Find the perfect resource to continue your journey. Use the filters to narrow your search.</p>
+                    <div class="relative">
+                        <div id="collapsible-resources" class="overflow-hidden">
+                            <div id="resource-filters" class="flex justify-center flex-wrap gap-3 mb-8">
+                                <button class="filter-btn active px-4 py-2 bg-gray-200 text-gray-800 rounded-full font-medium" data-filter="all">All</button>
+                                <button class="filter-btn px-4 py-2 bg-gray-200 text-gray-800 rounded-full font-medium" data-filter="docs">Documentation</button>
+                                <button class="filter-btn px-4 py-2 bg-gray-200 text-gray-800 rounded-full font-medium" data-filter="course">Courses</button>
+                                <button class="filter-btn px-4 py-2 bg-gray-200 text-gray-800 rounded-full font-medium" data-filter="video">Videos</button>
+                                <button class="filter-btn px-4 py-2 bg-gray-200 text-gray-800 rounded-full font-medium" data-filter="practice">Practice</button>
+                                <button class="filter-btn px-4 py-2 bg-gray-200 text-gray-800 rounded-full font-medium" data-filter="game">Games</button>
+                            </div>
+                            <div id="resource-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            </div>
+                        </div>
+                        <div id="resource-fade" class="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+                    </div>
+                    <div class="mt-8 text-center">
+                        <button id="toggle-resources-btn" class="px-6 py-3 bg-gray-200 text-gray-800 rounded-lg font-semibold hover:bg-gray-300 transition-colors">
+                            Show More
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+    </div>
+
+    <script>
+        const appData = {
+            houseAnalogy: {
+                'house-html': { title: 'HTML: The Structure', description: 'HTML acts as the foundation, walls, and structural frame of the house. It provides the essential structure and holds everything together. Without HTML, there is no webpage.' },
+                'house-css': { title: 'CSS: The Presentation', description: 'CSS is the interior and exterior design. It dictates the visual appearance, controlling colors, fonts, layout, and spacing, making the page visually appealing.' },
+                'house-js': { title: 'JavaScript: The Functionality', description: 'JavaScript is the electrical wiring and plumbing. It adds interactivity and dynamic behavior, allowing the page to respond to user actions like clicks and input.' }
+            },
+            elementExplorer: {
+                "Core Concepts": {
+                    "Document Structure": {
+                        title: "Document Structure",
+                        preview: `<div class="p-4 border rounded-lg bg-gray-50 text-sm text-gray-700"><p class="font-bold">&lt;!DOCTYPE html&gt;</p><p class="ml-2 font-bold">&lt;html lang="en"&gt;</p><p class="ml-4 font-bold">&lt;head&gt;...&lt;/head&gt;</p><p class="ml-4 font-bold">&lt;body&gt;...&lt;/body&gt;</p><p class="ml-2 font-bold">&lt;/html&gt;</p></div>`,
+                        code: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>My Page</title>
+  </head>
+  <body>
+    <h1>Hello, World!</h1>
+  </body>
+</html>`,
+                        bestPractices: [
+                            "Always start with `<!DOCTYPE html>` to enable standards mode.",
+                            "Include the `lang` attribute on the `<html>` tag for accessibility.",
+                            "The `<head>` contains metadata; the `<body>` contains visible content.",
+                            "Always include a `<title>` and `<meta charset=\"UTF-8\">`."
+                        ]
+                    },
+                    "Text Basics": {
+                        title: "Text Basics",
+                        preview: `<h1>Main Title</h1><h2>Subtitle</h2><p>This is a paragraph. You can make text <strong>important</strong> or <em>emphasized</em>.</p><p>This is another paragraph.<br>It has a line break.</p><hr>`,
+                        code: `<h1>Main Title</h1>
+<h2>Subtitle</h2>
+<p>This is a paragraph... <strong>important</strong> or <em>emphasized</em>.</p>
+<p>This is another paragraph.<br>It has a line break.</p>
+<hr>`,
+                        bestPractices: [
+                            "Use only one `<h1>` per page. Use other headings (`<h2>`-`<h6>`) to create a logical outline.",
+                            "Use `<p>` for paragraphs. Use `<br>` for intentional line breaks within a block of text.",
+                            "Use `<strong>` for importance and `<em>` for emphasis. Avoid `<b>` and `<i>`.",
+                            "Use `<hr>` for thematic breaks between paragraphs (e.g., a scene change)."
+                        ]
+                    },
+                     "Links & Images": {
+                        title: "Links & Images",
+                        preview: `<p>Visit <a href="https://www.mozilla.org" target="_blank" style="color: var(--accent-color);" class="hover:underline">MDN Web Docs</a>.</p><img src="https://placehold.co/400x200/E76F51/ffffff?text=Example+Image" alt="A placeholder image with text" class="mt-4 rounded-lg w-full max-w-sm">`,
+                        code: `<a href="URL" target="_blank">Link Text</a>
+<img src="path/to/image.jpg" alt="description">`,
+                        bestPractices: [
+                            "Always provide descriptive `alt` text for images for accessibility.",
+                            "Use `target=\"_blank\"` to open external links in a new tab.",
+                            "For `target=\"_blank\"` links, add `rel=\"noopener noreferrer\"` for security.",
+                            "Link text should clearly describe its destination."
+                        ]
+                    }
+                },
+                "Content & Media": {
+                    "Lists": {
+                        title: "Lists",
+                        preview: `<h3>Unordered</h3><ul><li>Apple</li><li>Banana</li></ul><h3>Ordered</h3><ol><li>Learn HTML</li><li>Practice</li></ol><h3>Description</h3><dl><dt>HTML</dt><dd>The language for web page structure.</dd></dl>`,
+                        code: `<ul>
+  <li>Item</li>
+</ul>
+
+<ol>
+  <li>First Item</li>
+</ol>
+
+<dl>
+  <dt>Term</dt>
+  <dd>Description</dd>
+</dl>`,
+                        bestPractices: [
+                            "Use `<ul>` for items where order doesn't matter.",
+                            "Use `<ol>` for items where sequence is important (e.g., instructions).",
+                            "Use `<dl>` for key-value pairs, like a glossary.",
+                            "All list items must be direct children of their parent list tag (`<ul>`, `<ol>`, or `<dl>`)."
+                        ]
+                    },
+                    "Tables": {
+                        title: "Tables",
+                        preview: `<table class="w-full text-left border-collapse"><caption>Monthly Budget</caption><thead><tr class="bg-gray-100"><th scope="col" class="p-2 border">Item</th><th scope="col" class="p-2 border">Cost</th></tr></thead><tbody><tr><td class="p-2 border">Rent</td><td class="p-2 border">$1000</td></tr><tr><td class="p-2 border">Groceries</td><td class="p-2 border">$400</td></tr></tbody></table>`,
+                        code: `<table>
+  <caption>Title</caption>
+  <thead>
+    <tr>
+      <th scope="col">Header 1</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Data 1</td>
+    </tr>
+  </tbody>
+</table>`,
+                        bestPractices: [
+                            "Use tables ONLY for tabular data, not for page layout.",
+                            "Always use `<caption>` for a table title and `<th>` with `scope` attributes for headers.",
+                            "Use `<thead>`, `<tbody>`, and `<tfoot>` to structure complex tables.",
+                            "`colspan` and `rowspan` can be used to merge cells."
+                        ]
+                    },
+                    "Audio & Video": {
+                        title: "Audio & Video",
+                        preview: `<p>Video with controls:</p><video controls width="250" class="rounded-lg"><source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4"><source src="https://www.w3schools.com/html/mov_bbb.ogg" type="video/ogg">Your browser does not support the video tag.</video>`,
+                        code: `<video controls width="250">
+  <source src="movie.mp4" type="video/mp4">
+  <source src="movie.webm" type="video/webm">
+  Sorry, your browser doesn't support embedded videos.
+</video>
+
+<audio controls>
+  <source src="sound.mp3" type="audio/mpeg">
+</audio>`,
+                        bestPractices: [
+                            "Always include the `controls` attribute for user playback control.",
+                            "Provide multiple `<source>` elements for cross-browser compatibility.",
+                            "Include fallback text for older browsers.",
+                            "Use the `poster` attribute on `<video>` to show an image before playback."
+                        ]
+                    }
+                },
+                "Forms": {
+                    "Form Structure": {
+                        title: "Form Structure",
+                        preview: `<form action="#" method="post" class="p-4 border rounded-lg bg-gray-50"><fieldset><legend class="font-semibold px-2">User Info</legend><p class="text-sm text-gray-600">A form groups related inputs.</p></fieldset></form>`,
+                        code: `<form action="/server-url" method="post">
+  <!-- All form controls go here -->
+  <fieldset>
+    <legend>Section Title</legend>
+    <!-- Grouped controls go here -->
+  </fieldset>
+</form>`,
+                        bestPractices: [
+                            "The `<form>` element wraps all form content.",
+                            "`action` specifies where to send the data; `method` specifies how (usually 'post').",
+                            "Use `<fieldset>` to group related controls (e.g., 'Shipping Address').",
+                            "Use `<legend>` to provide a caption for a `<fieldset>`."
+                        ]
+                    },
+                    "Text Inputs": {
+                        title: "Text Inputs",
+                        preview: `<div class="space-y-4"><div class="flex flex-col"><label for="name" class="font-medium mb-1">Name:</label><input type="text" id="name" class="p-2 border rounded"></div><div class="flex flex-col"><label for="bio" class="font-medium mb-1">Bio:</label><textarea id="bio" rows="3" class="p-2 border rounded"></textarea></div></div>`,
+                        code: `<label for="username">Username:</label>
+<input type="text" id="username" name="username" required>
+
+<label for="bio">Biography:</label>
+<textarea id="bio" name="bio" rows="4" cols="50"></textarea>`,
+                        bestPractices: [
+                            "Always use a `<label>` for every form control and connect it with `for` and `id`.",
+                            "Use `<input type=\"text\">` for single-line input.",
+                            "Use `<textarea>` for multi-line text input.",
+                            "Use attributes like `required`, `minlength`, and `maxlength` for basic validation."
+                        ]
+                    },
+                    "Choice Inputs": {
+                        title: "Choice Inputs",
+                        preview: `<div class="space-y-4"><p class="font-medium">Toppings (Checkboxes):</p><div><input type="checkbox" id="lettuce" name="lettuce"><label for="lettuce" class="ml-2">Lettuce</label></div><div><input type="checkbox" id="tomato" name="tomato"><label for="tomato" class="ml-2">Tomato</label></div><p class="font-medium mt-4">Payment (Radio):</p><div><input type="radio" id="cc" name="payment"><label for="cc" class="ml-2">Credit Card</label></div><div><input type="radio" id="paypal" name="payment"><label for="paypal" class="ml-2">PayPal</label></div></div>`,
+                        code: `<!-- Checkboxes (select many) -->
+<input type="checkbox" id="opt1" name="option1" value="val1">
+<label for="opt1">Option 1</label>
+
+<!-- Radio Buttons (select one) -->
+<input type="radio" id="choiceA" name="choices" value="A">
+<label for="choiceA">Choice A</label>`,
+                        bestPractices: [
+                            "Use checkboxes (`type=\"checkbox\"`) when users can select multiple options.",
+                            "Use radio buttons (`type=\"radio\"`) when users must select only one option.",
+                            "All radio buttons in a group must share the same `name` attribute."
+                        ]
+                    },
+                    "Buttons & Selects": {
+                        title: "Buttons & Selects",
+                        preview: `<div class="space-y-4"><div class="flex flex-col"><label for="framework" class="font-medium mb-1">Framework:</label><select id="framework" class="p-2 border rounded"><option value="react">React</option><option value="vue">Vue</option></select></div><button type="submit" class="action-btn px-4 py-2 rounded-lg">Submit</button></div>`,
+                        code: `<label for="cars">Choose a car:</label>
+<select id="cars" name="cars">
+  <option value="volvo">Volvo</option>
+  <option value="saab">Saab</option>
+</select>
+
+<button type="submit">Submit Form</button>
+<button type="reset">Reset Form</button>`,
+                        bestPractices: [
+                            "Use `<select>` with `<option>` elements to create a dropdown menu.",
+                            "The `<button>` element is preferred for buttons.",
+                            "Always specify the `type` for a button (`submit`, `reset`, or `button`).",
+                            "The `value` attribute of an `<option>` is what gets sent to the server."
+                        ]
+                    }
+                },
+                "Advanced": {
+                    "Embedding Content": {
+                        title: "Embedding Content",
+                        preview: `<p>Embedded YouTube video:</p><iframe class="rounded-lg w-full" src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`,
+                        code: `<iframe src="https://www.example.com"
+        title="An embedded page"
+        width="600"
+        height="400">
+</iframe>`,
+                        bestPractices: [
+                            "The `<iframe>` element embeds another HTML page into the current page.",
+                            "Always include a `title` attribute for accessibility.",
+                            "Be cautious with iframes from untrusted sources due to security risks.",
+                            "Use the `sandbox` attribute to restrict the capabilities of the iframed content."
+                        ]
+                    },
+                    "Interactive Elements": {
+                        title: "Interactive Elements",
+                        preview: `<details><summary class="font-semibold cursor-pointer">Click to see details</summary><p class="mt-2 text-gray-600">This content was hidden. The details element is great for creating simple accordions without JavaScript.</p></details>`,
+                        code: `<details>
+  <summary>Show Details</summary>
+  <p>More information that is initially hidden.</p>
+</details>`,
+                        bestPractices: [
+                            "`<details>` creates a disclosure widget where content is only visible when toggled.",
+                            "`<summary>` provides the visible heading for the widget.",
+                            "This is a great way to create simple accordions/spoilers semantically.",
+                            "You can add the `open` attribute to make it visible by default."
+                        ]
+                    }
+                }
+            },
+            semanticHTML: {
+                'semantic-header': { title: '<header>', description: 'Represents introductory content for a page or section. Often contains a logo, site title, and primary navigation.' },
+                'semantic-nav': { title: '<nav>', description: 'Contains the main navigation links for the site or page, such as menus or tables of contents.' },
+                'semantic-main': { title: '<main>', description: 'Encloses the dominant, unique content of a document. There should only be one per page.' },
+                'semantic-article': { title: '<article>', description: 'A self-contained piece of content that could be distributed independently, like a blog post, news story, or forum comment.' },
+                'semantic-aside': { title: '<aside>', description: 'For content that is tangentially related to the main content, such as a sidebar, pull quotes.' },
+                'semantic-footer': { title: '<footer>', description: 'The footer for a page or section, typically containing copyright info, contact details, and related links.' }
+            },
+            resources: [
+                { name: 'MDN Web Docs', type: 'docs', desc: 'The ultimate reference for all web technologies. In-depth, accurate, and community-vetted.', url: 'https://developer.mozilla.org/' },
+                { name: 'freeCodeCamp', type: 'course', desc: 'A massive, free, project-oriented curriculum with respected certifications.', url: 'https://www.freecodecamp.org/' },
+                { name: 'W3Schools', type: 'docs', desc: 'A classic resource for beginners with simple explanations and interactive examples.', url: 'https://www.w3schools.com/html/' },
+                { name: 'The Odin Project', type: 'course', desc: 'A full-stack curriculum built around learning by building projects. Highly regarded.', url: 'https://www.theodinproject.com/' },
+                { name: 'Codecademy', type: 'course', desc: 'Interactive, in-browser learning experience, great for absolute beginners.', url: 'https://www.codecademy.com/' },
+                { name: 'The Net Ninja (YouTube)', type: 'video', desc: 'Extensive playlists that break down complex topics into shorter, digestible videos.', url: 'https://www.youtube.com/c/TheNetNinja' },
+                { name: 'Traversy Media (YouTube)', type: 'video', desc: 'Practical, no-nonsense "crash courses" and project-based tutorials.', url: 'https://www.youtube.com/c/TraversyMedia' },
+                { name: 'CodePen', type: 'practice', desc: 'A popular front-end playground for creating and sharing small demonstrations ("Pens").', url: 'https://codepen.io/' },
+                { name: 'CSS-Tricks', type: 'docs', desc: 'While focused on CSS, it has excellent articles on HTML structure and best practices.', url: 'https://css-tricks.com/' },
+                { name: 'Flexbox Froggy', type: 'game', desc: 'A fun game to learn CSS Flexbox, a key layout skill for modern HTML.', url: 'https://flexboxfroggy.com/'},
+                { name: 'Grid Garden', type: 'game', desc: 'Learn the powerful CSS Grid layout system by tending to your carrot garden.', url: 'https://cssgridgarden.com/'},
+                { name: 'Coursera', type: 'course', desc: 'Academically rigorous courses from universities and companies like Google and IBM.', url: 'https://www.coursera.org/' },
+                { name: 'Scrimba', type: 'course', desc: 'Unique interactive video format where you can edit the instructor\'s code.', url: 'https://scrimba.com/' },
+                { name: 'StackBlitz', type: 'practice', desc: 'A powerful online IDE that can handle complex projects, simulating a local environment.', url: 'https://stackblitz.com/' }
+            ]
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const navButtons = document.querySelectorAll('.nav-button');
+            const contentSections = document.querySelectorAll('.content-section');
+            const houseParts = document.querySelectorAll('.house-part');
+            const houseTitle = document.getElementById('house-title');
+            const houseDesc = document.getElementById('house-desc');
+            const codeTooltip = document.getElementById('code-tooltip');
+            const interactiveCodeSpans = document.querySelectorAll('.interactive-code span');
+            
+            const explorerCategoriesContainer = document.getElementById('explorer-categories');
+            const explorerElementsContainer = document.getElementById('explorer-elements');
+            const elementExplorerContent = document.getElementById('element-explorer-content');
+
+            const semanticBlocks = document.querySelectorAll('.semantic-block');
+            const semanticTitle = document.getElementById('semantic-title');
+            const semanticDesc = document.getElementById('semantic-desc');
+            const resourceFilters = document.getElementById('resource-filters');
+            const resourceGrid = document.getElementById('resource-grid');
+            const toggleResourcesBtn = document.getElementById('toggle-resources-btn');
+            const collapsibleResources = document.getElementById('collapsible-resources');
+            const resourceFade = document.getElementById('resource-fade');
+
+            function switchTab(targetId) {
+                contentSections.forEach(section => {
+                    section.classList.toggle('active', section.id === targetId);
+                });
+                navButtons.forEach(button => {
+                    button.classList.toggle('active', button.dataset.target === targetId);
+                });
+            }
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    switchTab(button.dataset.target);
+                });
+            });
+
+            houseParts.forEach(part => {
+                part.addEventListener('mouseover', () => {
+                    const data = appData.houseAnalogy[part.dataset.target];
+                    if (data) {
+                        houseTitle.textContent = data.title;
+                        houseDesc.textContent = data.description;
+                    }
+                });
+            });
+
+            interactiveCodeSpans.forEach(span => {
+                span.addEventListener('mouseenter', (e) => {
+                    const tooltipText = e.target.dataset.tooltip;
+                    if (tooltipText) {
+                        codeTooltip.textContent = tooltipText;
+                        codeTooltip.classList.add('visible');
+                    }
+                });
+                span.addEventListener('mouseleave', () => {
+                    codeTooltip.classList.remove('visible');
+                });
+            });
+            
+            function renderElementExplorerContent(categoryKey, elementKey) {
+                const data = appData.elementExplorer[categoryKey]?.[elementKey];
+                if (!data) {
+                    elementExplorerContent.innerHTML = `<p class="text-center text-gray-500">Select an element to learn more.</p>`;
+                    return;
+                };
+
+                elementExplorerContent.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4">Preview</h3>
+                            <div class="p-6 border rounded-lg bg-gray-50 min-h-[200px]">${data.preview}</div>
+                            <h3 class="text-xl font-semibold mt-6 mb-4">Best Practices</h3>
+                            <ul class="list-disc list-inside space-y-2 text-gray-600">
+                                ${data.bestPractices.map(item => `<li>${item.replace(/`([^`]+)`/g, '<code class="bg-gray-200 text-sm rounded px-1 py-0.5" style="color: var(--heading-color);">\$1</code>')}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4">Code</h3>
+                            <div class="code-block">
+                                <button class="copy-btn">Copy</button>
+                                <pre><code>${data.code.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderExplorerElements(categoryKey) {
+                const elements = appData.elementExplorer[categoryKey];
+                explorerElementsContainer.innerHTML = Object.keys(elements).map(key => 
+                    `<button class="element-btn px-4 py-2 font-medium text-gray-600 hover:text-accent border-b-2 border-transparent hover:border-accent" data-category="${categoryKey}" data-element="${key}">${key}</button>`
+                ).join('');
+
+                const firstElementBtn = explorerElementsContainer.querySelector('.element-btn');
+                if(firstElementBtn) {
+                    firstElementBtn.classList.add('active');
+                    renderElementExplorerContent(categoryKey, firstElementBtn.dataset.element);
+                }
+            }
+
+            function renderExplorerCategories() {
+                const categories = Object.keys(appData.elementExplorer);
+                explorerCategoriesContainer.innerHTML = categories.map(key => 
+                    `<button class="category-btn px-4 py-2 bg-gray-200 text-gray-800 rounded-full font-medium" data-category="${key}">${key}</button>`
+                ).join('');
+                
+                const firstCategoryBtn = explorerCategoriesContainer.querySelector('.category-btn');
+                if (firstCategoryBtn) {
+                    firstCategoryBtn.classList.add('active');
+                    renderExplorerElements(firstCategoryBtn.dataset.category);
+                }
+            }
+
+            explorerCategoriesContainer.addEventListener('click', (e) => {
+                if(e.target.matches('.category-btn')) {
+                    explorerCategoriesContainer.querySelector('.active')?.classList.remove('active');
+                    e.target.classList.add('active');
+                    renderExplorerElements(e.target.dataset.category);
+                }
+            });
+
+            explorerElementsContainer.addEventListener('click', (e) => {
+                if(e.target.matches('.element-btn')) {
+                    explorerElementsContainer.querySelector('.active')?.classList.remove('active');
+                    e.target.classList.add('active');
+                    renderElementExplorerContent(e.target.dataset.category, e.target.dataset.element);
+                }
+            });
+            
+            elementExplorerContent.addEventListener('click', (e) => {
+                if (e.target.matches('.copy-btn')) {
+                    const codeBlock = e.target.parentElement;
+                    const preElement = codeBlock.querySelector('pre');
+                    if (!preElement) return;
+
+                    const textToCopy = preElement.textContent;
+                    const textArea = document.createElement('textarea');
+                    textArea.value = textToCopy;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    try {
+                        document.execCommand('copy');
+                        e.target.textContent = 'Copied!';
+                        setTimeout(() => {
+                            e.target.textContent = 'Copy';
+                        }, 2000);
+                    } catch (err) {
+                        console.error('Failed to copy text: ', err);
+                    }
+                    document.body.removeChild(textArea);
+                }
+            });
+
+            semanticBlocks.forEach(block => {
+                block.addEventListener('mouseover', (e) => {
+                    e.stopPropagation();
+                    const data = appData.semanticHTML[block.dataset.target];
+                    if(data) {
+                        semanticTitle.textContent = data.title;
+                        semanticDesc.textContent = data.description;
+                    }
+                });
+            });
+
+            function renderResources(filter = 'all') {
+                const filteredResources = filter === 'all' 
+                    ? appData.resources 
+                    : appData.resources.filter(r => r.type === filter);
+                
+                resourceGrid.innerHTML = filteredResources.map(resource => `
+                    <div class="card !p-6 flex flex-col">
+                        <h3 class="text-xl font-bold mb-2">${resource.name}</h3>
+                        <p class="text-gray-600 flex-grow mb-4">${resource.desc}</p>
+                        <a href="${resource.url}" target="_blank" rel="noopener noreferrer" class="action-btn inline-block mt-auto text-center font-semibold px-4 py-2 rounded-lg transition-colors">
+                            Visit Site &rarr;
+                        </a>
+                    </div>
+                `).join('');
+            }
+
+            resourceFilters.addEventListener('click', (e) => {
+                if (e.target.tagName === 'BUTTON') {
+                    resourceFilters.querySelector('.active')?.classList.remove('active');
+                    e.target.classList.add('active');
+                    renderResources(e.target.dataset.filter);
+                }
+            });
+
+            toggleResourcesBtn.addEventListener('click', () => {
+                const isExpanded = collapsibleResources.classList.toggle('expanded');
+                
+                if (isExpanded) {
+                    toggleResourcesBtn.textContent = 'Show Less';
+                    resourceFade.classList.add('opacity-0');
+                } else {
+                    toggleResourcesBtn.textContent = 'Show More';
+                    resourceFade.classList.remove('opacity-0');
+                }
+            });
+
+            renderExplorerCategories();
+            renderResources();
+        });
+    </script>
+        <footer class="mt-16 py-6 text-center text-base text-gray-400">
+            Made with <span style="color:#E76F51; font-size:1.2em; vertical-align:middle;">&#10084;&#65039;</span> by Utsav
+        </footer>
+</body>
+</html>
